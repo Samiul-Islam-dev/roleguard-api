@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>RoleGuard API | Access Control Console</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1120;--panel:#111c2e;--panel2:#162338;--line:#26364d;--text:#e5edf7;--muted:#91a0b5;--accent:#cbd5e1;--good:#86b7a0;--bad:#d18d8d}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#15243a 0%,var(--bg) 48%);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .wrap{width:min(1120px,calc(100% - 40px));margin:auto;padding:42px 0 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:42px}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:38px;height:38px;border:1px solid #52647b;border-radius:11px;display:grid;place-items:center;font-weight:800;letter-spacing:-2px}.brand strong{display:block;letter-spacing:.08em;font-size:13px}.brand span,.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+    .status{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#101b2b;padding:9px 13px;border-radius:999px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#718096;animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 #86b7a044}50%{opacity:.55;box-shadow:0 0 0 6px #86b7a000}}
+    h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.055em;margin:12px 0 16px;max-width:720px}.lead{color:var(--muted);max-width:660px;margin:0 0 28px}.hero{padding-bottom:35px;border-bottom:1px solid var(--line);margin-bottom:28px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:linear-gradient(145deg,#142137,#101a2a);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .2s ease,transform .2s ease,background .2s ease}.panel:hover{border-color:#52647b;transform:translateY(-2px)}h2{font-size:15px;margin:0 0 16px;letter-spacing:.01em}.sub{color:var(--muted);font-size:13px;margin-top:-10px;margin-bottom:17px}
+    .matrix{width:100%;border-collapse:collapse;font-size:13px}.matrix th,.matrix td{text-align:left;padding:11px 8px;border-bottom:1px solid #25344a}.matrix th{color:var(--muted);font-weight:500}.matrix tr:last-child td{border:0}.yes{color:var(--good)}.no{color:#64748b}
+    label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}input,select,textarea{width:100%;border:1px solid #304159;background:#0b1525;color:var(--text);border-radius:9px;padding:11px 12px;font:inherit;outline:none;transition:border-color .18s,box-shadow .18s}input:focus,select:focus,textarea:focus{border-color:#8a9bb1;box-shadow:0 0 0 3px #94a3b822}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button{border:1px solid #53657d;background:#dbe4ee;color:#111827;padding:10px 15px;border-radius:9px;font-weight:650;cursor:pointer;transition:transform .18s,background .18s,border-color .18s}button:hover{transform:translateY(-1px);background:#fff}button.secondary{background:transparent;color:var(--text);border-color:#3a4b62}button.secondary:hover{background:#1b2a40}
+    .viewer{margin-top:18px}.viewer pre{white-space:pre-wrap;overflow-wrap:anywhere;min-height:145px;max-height:360px;overflow:auto;background:#091321;border:1px solid #26364d;border-radius:10px;padding:14px;color:#c8d5e5;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+    .wide{grid-column:1/-1}.endpoint{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #25344a;font-size:13px}.endpoint:last-child{border:0}.method{font:700 10px ui-monospace,monospace;color:#b9c7d8;background:#26364d;border-radius:5px;padding:3px 6px;margin-right:9px}.muted{color:var(--muted)}footer{margin-top:30px;color:#728198;font-size:12px}
+    @media(max-width:760px){.wrap{width:min(100% - 28px,600px);padding-top:25px}.top{align-items:flex-start}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.row{grid-template-columns:1fr}.status{font-size:0}.status .dot{width:8px;height:8px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><div class="mark">RG</div><div><strong>ROLEGUARD</strong><span>Access control API</span></div></div>
+      <div class="status"><i class="dot" id="statusDot"></i><span id="healthText">Checking API status</span></div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">API control plane / v1</div>
+      <h1>Access, clearly<br>defined.</h1>
+      <p class="lead">A compact role-based access control API for inventory workflows. Authenticate with JWT, authorize by role, and inspect responses from one place.</p>
+    </section>
+    <section class="grid">
+      <article class="panel">
+        <h2>Role permissions</h2><p class="sub">Authorization matrix for inventory resources.</p>
+        <table class="matrix"><thead><tr><th>Action</th><th>Admin</th><th>Manager</th><th>Staff</th></tr></thead><tbody>
+          <tr><td>View items</td><td class="yes">Allow</td><td class="yes">Allow</td><td class="yes">Allow</td></tr>
+          <tr><td>Create items</td><td class="yes">Allow</td><td class="yes">Allow</td><td class="no">Deny</td></tr>
+          <tr><td>Update items</td><td class="yes">Allow</td><td class="yes">Allow</td><td class="no">Deny</td></tr>
+          <tr><td>Delete items</td><td class="yes">Allow</td><td class="no">Deny</td><td class="no">Deny</td></tr>
+        </tbody></table>
+      </article>
+      <article class="panel">
+        <h2>Quick-fill login tester</h2><p class="sub">Demo accounts are created by <code>npm run seed</code>.</p>
+        <label for="demoRole">Demo role</label><select id="demoRole"><option value="admin">Admin</option><option value="manager">Manager</option><option value="staff">Staff</option></select>
+        <label for="email">Email</label><input id="email" type="email" value="admin@roleguard.dev">
+        <label for="password">Password</label><input id="password" type="password" value="AdminPass123!">
+        <div class="actions"><button id="loginBtn">Authenticate</button><button class="secondary" id="clearBtn">Clear token</button></div>
+        <p class="sub" id="authState" style="margin:12px 0 0">No token in memory.</p>
+      </article>
+      <article class="panel wide">
+        <h2>Request console</h2><p class="sub">Bearer token is held in JavaScript memory only. It is never written to localStorage or cookies.</p>
+        <div class="row">
+          <div><label for="method">Method</label><select id="method"><option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option></select></div>
+          <div><label for="path">API path</label><input id="path" value="/api/v1/items" spellcheck="false"></div>
+        </div>
+        <label for="body">JSON body (POST/PATCH)</label><textarea id="body" rows="4">{
+  "name": "Demo item",
+  "sku": "RG-DEMO-01",
+  "description": "Created from the RoleGuard console",
+  "category": "General",
+  "quantity": 5,
+  "unitPrice": 25
+}</textarea>
+        <div class="actions"><button id="sendBtn">Send request</button><button class="secondary" id="healthBtn">Check health</button><button class="secondary" id="meBtn">Get current user</button></div>
+        <div class="viewer"><label>JSON response</label><pre id="output">Responses will appear here.</pre></div>
+      </article>
+      <article class="panel wide">
+        <h2>Core endpoints</h2>
+        <div class="endpoint"><span><b class="method">GET</b>/api/v1/health</span><span class="muted">Public</span></div>
+        <div class="endpoint"><span><b class="method">POST</b>/api/v1/auth/login</span><span class="muted">Public · rate limited</span></div>
+        <div class="endpoint"><span><b class="method">GET</b>/api/v1/auth/me</span><span class="muted">Authenticated</span></div>
+        <div class="endpoint"><span><b class="method">GET</b>/api/v1/items</span><span class="muted">All roles</span></div>
+        <div class="endpoint"><span><b class="method">POST / PATCH</b>/api/v1/items</span><span class="muted">Admin, Manager</span></div>
+        <div class="endpoint"><span><b class="method">DELETE</b>/api/v1/items/:id</span><span class="muted">Admin only</span></div>
+      </article>
+    </section>
+    <footer>RoleGuard API · Express / MongoDB / JWT · Tokens remain in page memory and are cleared on refresh.</footer>
+  </main>
+<script>
+  let bearerToken = "";
+  const $ = (id) => document.getElementById(id);
+  const output = $("output");
+  function show(data) { output.textContent = JSON.stringify(data, null, 2); }
+  const accounts = {
+    admin: ["admin@roleguard.dev", "AdminPass123!"],
+    manager: ["manager@roleguard.dev", "ManagerPass123!"],
+    staff: ["staff@roleguard.dev", "StaffPass123!"]
+  };
+  $("demoRole").addEventListener("change", () => {
+    const [email, password] = accounts[$("demoRole").value];
+    $("email").value = email; $("password").value = password;
+  });
+  async function request(path, options = {}) {
+    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    if (bearerToken) headers.Authorization = `Bearer ${bearerToken}`;
+    const response = await fetch(path, { ...options, headers });
+    const data = await response.json().catch(() => ({ message: "Response was not JSON." }));
+    show({ status: response.status, ...data });
+    return data;
+  }
+  $("loginBtn").addEventListener("click", async () => {
+    try {
+      const data = await request("/api/v1/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email: $("email").value, password: $("password").value })
+      });
+      bearerToken = data.token || "";
+      $("authState").textContent = bearerToken ? `Authenticated as ${data.user.role}. Token stored in memory.` : "Authentication failed.";
+    } catch (error) { show({ error: error.message }); }
+  });
+  $("clearBtn").addEventListener("click", () => {
+    bearerToken = ""; $("authState").textContent = "No token in memory."; show({ message: "In-memory token cleared." });
+  });
+  $("sendBtn").addEventListener("click", async () => {
+    const method = $("method").value;
+    const path = $("path").value.trim();
+    if (!path.startsWith("/api/")) return show({ error: "Use an /api/ path." });
+    const options = { method };
+    if (["POST", "PATCH"].includes(method)) {
+      try { options.body = JSON.stringify(JSON.parse($("body").value)); }
+      catch { return show({ error: "Request body must be valid JSON." }); }
+    }
+    try { await request(path, options); } catch (error) { show({ error: error.message }); }
+  });
+  $("healthBtn").addEventListener("click", async () => {
+    try { await request("/api/v1/health"); } catch (error) { show({ error: error.message }); }
+  });
+  $("meBtn").addEventListener("click", async () => {
+    try { await request("/api/v1/auth/me"); } catch (error) { show({ error: error.message }); }
+  });
+  async function checkHealth() {
+    try {
+      const response = await fetch("/api/v1/health");
+      const data = await response.json();
+      $("healthText").textContent = data.status === "healthy" ? "API operational" : "API unavailable";
+      $("statusDot").style.background = data.status === "healthy" ? "#86b7a0" : "#d18d8d";
+    } catch {
+      $("healthText").textContent = "API unreachable";
+      $("statusDot").style.background = "#d18d8d";
+    }
+  }
+  checkHealth();
+</script>
+</body>
+</html>
